@@ -21,7 +21,6 @@ export interface Props {
 const { tone } = Astro.props;
 
 const INITIAL_SOLID = { light: "true", overlay: "false" };
-const WRAPPER_CLASS = { light: "", overlay: "h-0" };
 
 const pathname = Astro.url.pathname;
 
@@ -42,7 +41,7 @@ const navItemClass =
   "ks-nav-item inline-flex min-h-11 items-center gap-1.5 px-3 text-[16px] text-inherit no-underline";
 ---
 
-<div class:list={["sticky top-0 z-50", WRAPPER_CLASS[tone]]}>
+<div class="sticky top-0 z-50 h-0">
   <header
     class="ks-header relative"
     data-header

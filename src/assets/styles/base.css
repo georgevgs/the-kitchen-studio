@@ -289,6 +289,12 @@
   }
 
   /* Header */
+  :root {
+    --ks-header-logo-height: 84px;
+    /* Expanded header: visible logo (height minus the 11% negative margins) + 18px padding twice + 1px border */
+    --ks-header-height: calc(var(--ks-header-logo-height) * 0.78 + 37px);
+  }
+
   .ks-header {
     background-color: var(--ks-ground);
     color: var(--ks-ink);
@@ -320,7 +326,7 @@
   }
 
   .ks-logo-header {
-    --logo-height: 84px;
+    --logo-height: var(--ks-header-logo-height);
     height: var(--logo-height);
     width: auto;
     margin-block: calc(var(--logo-height) * -0.11);
@@ -344,8 +350,8 @@
   }
 
   @media (max-width: 960px) {
-    .ks-logo-header {
-      --logo-height: 64px;
+    :root {
+      --ks-header-logo-height: 64px;
     }
 
     .ks-header[data-scrolled="true"] .ks-logo-header {

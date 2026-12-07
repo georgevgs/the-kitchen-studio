@@ -15,6 +15,8 @@ export interface Props {
 
 const { meta = {}, lang = "EL", canonicalURL, headerTone = "light", footerCta = true } = Astro.props;
 
+const MAIN_CLASS = { light: "pt-(--ks-header-height)", overlay: "" };
+
 // Pass canonicalURL to MetaTags component
 if (canonicalURL && meta) {
   meta.canonicalURL = canonicalURL;
@@ -34,7 +36,7 @@ if (lang && meta) {
 
   <Header tone={headerTone} />
 
-  <main id="main-content">
+  <main id="main-content" class={MAIN_CLASS[headerTone]}>
     <slot />
   </main>
 
