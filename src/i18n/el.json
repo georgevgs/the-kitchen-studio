@@ -653,5 +653,41 @@
     "legal": {
         "tabs_aria": "Νομικά κείμενα",
         "sections_aria": "Ενότητες"
+    },
+    "vitrina": {
+        "empty": "Σύντομα κοντά σας",
+        "press": {
+            "eyebrow": "Στα μέσα",
+            "title": "Το έργο μας στο Villas Magazine.",
+            "text": "Μια κουζίνα μας, σε αναλυτική παρουσίαση στο Villas by ek magazine.",
+            "issue": "Villas · views + ideas",
+            "cover_alt": "Εξώφυλλο του περιοδικού Villas views + ideas",
+            "spread_alt": "Το περιοδικό Villas ανοιχτό στη σελίδα με κουζίνα του The Kitchen Studio"
+        },
+        "online": {
+            "eyebrow": "Περισσότερα έργα",
+            "title": "Δείτε όλα μας τα έργα online.",
+            "site_text": "Έργα, μελέτες, showroom",
+            "photo_alt": "Λευκή κουζίνα με ξύλινη νησίδα και θέα στη θάλασσα, έργο The Kitchen Studio"
+        },
+        "process": {
+            "eyebrow": "Η διαδικασία",
+            "title": "Από τη μελέτη ως την τοποθέτηση.",
+            "photo_alt": "Φωτισμένη βιβλιοθήκη στα μέτρα σας σε σοφίτα με ξύλινο πάτωμα",
+            "steps": {
+                "first": {
+                    "title": "Επίσκεψη στο showroom",
+                    "text": "Συζητάμε τις ανάγκες σας"
+                },
+                "second": {
+                    "title": "Μελέτη με αυτοψία",
+                    "text": "Τη βλέπετε σε 3D πριν την παραγγελία"
+                },
+                "third": {
+                    "title": "Κατασκευή και τοποθέτηση",
+                    "text": "Από τη δική μας ομάδα"
+                }
+            }
+        }
     }
 }

@@ -21,7 +21,7 @@ export default defineConfig({
     },
 
     integrations: [sitemap({
-        filter: (page) => !page.includes('/404'),
+        filter: (page) => false === page.includes('/404') && false === page.includes('/vitrina/'),
         i18n: {
             defaultLocale: 'el',
             locales: { el: 'el', en: 'en' },

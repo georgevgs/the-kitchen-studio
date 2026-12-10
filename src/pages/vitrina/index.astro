@@ -1,0 +1,995 @@
+---
+import { getImage } from "astro:assets";
+import onlineImage from "~/assets/images/erga/erga-55.avif";
+import processImage from "~/assets/images/erga/erga-57.avif";
+import logoImage from "~/assets/images/the-kitchen-studio-logo-header.avif";
+import coverImage from "~/assets/images/vitrina/villas-cover.avif";
+import spreadImage from "~/assets/images/vitrina/villas-spread.avif";
+import { BUSINESS } from "~/data";
+import { changeLanguage, t } from "~/i18n";
+import { getQrCode } from "~/lib/qr";
+import { getSignageManifest } from "~/lib/signage";
+import "~/styles/fonts.css";
+
+changeLanguage("el");
+
+const SITE_NAME = "thekitchenstudio.gr";
+const INSTAGRAM_NAME = "@thekitchenstudiogr";
+const PROJECTS_URL = "https://www.thekitchenstudio.gr/erga/?utm_source=vitrina";
+
+// Widths are the drawn size on a 1920x1080 screen.
+const [manifest, logo, cover, spread, onlinePhoto, processPhoto] = await Promise.all([
+  getSignageManifest(),
+  getImage({ src: logoImage, width: 232, format: "webp", quality: 80 }),
+  getImage({ src: coverImage, width: 210, format: "webp", quality: 80 }),
+  getImage({ src: spreadImage, width: 960, format: "webp", quality: 80 }),
+  getImage({ src: onlineImage, height: 1080, format: "webp", quality: 80 }),
+  getImage({ src: processImage, height: 1080, format: "webp", quality: 80 }),
+]);
+const hasSlides = 0 < manifest.slides.length;
+const address = t("pages.showroom.subtitle");
+const openingHours = [
+  { days: t("business.days_morning"), hours: BUSINESS.morningHours },
+  { days: t("business.days_evening"), hours: BUSINESS.eveningHours },
+];
+const onlineCards = [
+  { qrCode: getQrCode(PROJECTS_URL), title: SITE_NAME, text: t("vitrina.online.site_text") },
+  { qrCode: getQrCode(BUSINESS.instagramHref), title: INSTAGRAM_NAME, text: "Instagram" },
+];
+const processSteps = [
+  { number: "01", title: t("vitrina.process.steps.first.title"), text: t("vitrina.process.steps.first.text") },
+  { number: "02", title: t("vitrina.process.steps.second.title"), text: t("vitrina.process.steps.second.text") },
+  { number: "03", title: t("vitrina.process.steps.third.title"), text: t("vitrina.process.steps.third.text") },
+];
+---
+
+<!doctype html>
+<html lang="el">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>The Kitchen Studio</title>
+    {manifest.slides.slice(0, 1).map((slide) => <link rel="preload" as="image" href={slide.src} fetchpriority="high" />)}
+  </head>
+  <body>
+    <main id="vitrina" class="vitrina" data-manifest={JSON.stringify(manifest)}>
+      <div class="photo">
+        <img id="slide-a" class="slide" alt="" />
+        <img id="slide-b" class="slide" alt="" />
+        <p class="empty" hidden={hasSlides}>{t("vitrina.empty")}</p>
+      </div>
+      <div class="band">
+        <div class="ruler" aria-hidden="true">
+          <div id="progress" class="ruler-fill"></div>
+        </div>
+        <div class="band-row">
+          <div class="logo">
+            <img class="logo-image" src={logo.src} alt="The Kitchen Studio" />
+          </div>
+          <div class="divider"></div>
+          <div class="band-text">
+            <p id="label" class="band-label"></p>
+            <h1 class="band-title">{t("footer.tagline")}</h1>
+          </div>
+          <div class="links">
+            <p class="link">
+              <svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M3 12h18"></path>
+                <path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"></path>
+              </svg>
+              {SITE_NAME}
+            </p>
+            <p class="link">
+              <svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3.5" y="3.5" width="17" height="17" rx="5"></rect>
+                <circle cx="12" cy="12" r="4"></circle>
+                <circle cx="17" cy="7" r="0.6" fill="#a9a6a0"></circle>
+              </svg>
+              {INSTAGRAM_NAME}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <section class="scene press" data-scene="press">
+        <div class="press-column">
+          <p class="eyebrow">{t("vitrina.press.eyebrow")}</p>
+          <h1 class="press-title">{t("vitrina.press.title")}</h1>
+          <p class="press-text">{t("vitrina.press.text")}</p>
+          <div class="press-issue">
+            <img class="press-cover" src={cover.src} alt={t("vitrina.press.cover_alt")} />
+            <div class="press-names">
+              <p class="press-name">{t("vitrina.press.issue")}</p>
+              <p class="press-site">{SITE_NAME}</p>
+            </div>
+          </div>
+        </div>
+        <img class="press-spread" src={spread.src} alt={t("vitrina.press.spread_alt")} />
+      </section>
+
+      <section class="scene online" data-scene="online">
+        <img class="online-photo" src={onlinePhoto.src} alt={t("vitrina.online.photo_alt")} />
+        <div class="scene-content">
+          <p class="eyebrow">{t("vitrina.online.eyebrow")}</p>
+          <h1 class="online-title">{t("vitrina.online.title")}</h1>
+          <div class="cards">
+            {
+              onlineCards.map(({ qrCode, title, text }) => (
+                <div class="card">
+                  <svg class="qr" viewBox={`0 0 ${qrCode.size.toString()} ${qrCode.size.toString()}`} shape-rendering="crispEdges" aria-hidden="true">
+                    <path d={qrCode.path} fill="#151515" />
+                  </svg>
+                  <p class="card-title">{title}</p>
+                  <p class="card-text">{text}</p>
+                </div>
+              ))
+            }
+          </div>
+          <div class="online-hours">
+            <p class="online-showroom">{t("pages.showroom.title")}</p>
+            <div class="hours">
+              {
+                openingHours.map(({ days, hours }) => (
+                  <p class="hours-row">
+                    <span class="hours-days">{days}</span>
+                    <span>{hours}</span>
+                  </p>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="scene process" data-scene="process">
+        <img class="process-photo" src={processPhoto.src} alt={t("vitrina.process.photo_alt")} />
+        <div class="scene-content">
+          <p class="eyebrow process-eyebrow">{t("vitrina.process.eyebrow")}</p>
+          <h1 class="process-title">{t("vitrina.process.title")}</h1>
+          <div class="steps">
+            {
+              processSteps.map(({ number, title, text }) => (
+                <div class="step">
+                  <p class="step-number">{number}</p>
+                  <p class="step-title">{title}</p>
+                  <p class="step-text">{text}</p>
+                </div>
+              ))
+            }
+          </div>
+          <div class="process-footer">
+            <div class="logo">
+              <img class="logo-image" src={logo.src} alt="The Kitchen Studio" />
+            </div>
+            <div class="process-contact">
+              <p class="process-site">{SITE_NAME}</p>
+              <p class="process-instagram">{INSTAGRAM_NAME}</p>
+              <p class="process-address">{address}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  /* Sizes come from a 1920x1080 design, 1vh is 10.8 design pixels. */
+  html,
+  body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #151515;
+    cursor: none;
+    user-select: none;
+    color: #f3f2ee;
+    font-family: "Inter Variable", system-ui, sans-serif;
+  }
+
+  h1,
+  p {
+    margin: 0;
+  }
+
+  h1 {
+    font-family: "Inter Tight Variable", system-ui, sans-serif;
+    font-weight: 600;
+  }
+
+  .vitrina {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .photo {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 79.63vh;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 55%;
+    opacity: 0;
+    z-index: 0;
+    transition: opacity 0s linear 1.2s;
+  }
+
+  .slide[data-active] {
+    opacity: 1;
+    z-index: 1;
+    transition: opacity 1.2s ease-in-out;
+  }
+
+  .vitrina[data-covered] .slide {
+    transition: none;
+  }
+
+  .empty {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Inter Tight Variable", system-ui, sans-serif;
+    font-size: 6vh;
+    font-weight: 600;
+  }
+
+  .empty[hidden] {
+    display: none;
+  }
+
+  .band {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    height: 20.37vh;
+    background: #151515;
+  }
+
+  .ruler {
+    position: relative;
+    flex: none;
+    height: 1.481vh;
+    border-bottom: 0.093vh solid #34322f;
+    background: repeating-linear-gradient(to right, #4a4844 0 0.185vh, transparent 0.185vh 2.963vh) no-repeat;
+    background-size: 100% 0.926vh;
+  }
+
+  .ruler-fill {
+    position: absolute;
+    right: 0;
+    bottom: -0.093vh;
+    left: 0;
+    height: 0.371vh;
+    background: #f3f2ee;
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  .band-row {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 5.185vh;
+    padding: 0 7.407vh;
+  }
+
+  .logo {
+    position: relative;
+    flex: none;
+    width: 18.519vh;
+    height: 9.259vh;
+    overflow: hidden;
+  }
+
+  /* The logo file has empty margins, the box crops them. */
+  .logo-image {
+    position: absolute;
+    top: -1.435vh;
+    left: -1.343vh;
+    width: 21.454vh;
+    height: auto;
+  }
+
+  .divider {
+    flex: none;
+    height: 10.37vh;
+    border-left: 0.093vh solid #4a4844;
+  }
+
+  .band-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.926vh;
+    min-width: 0;
+  }
+
+  .band-label {
+    color: #a9a6a0;
+    font-size: 2.778vh;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .band-title {
+    font-size: 5.926vh;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .links {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 1.296vh;
+  }
+
+  .link {
+    display: flex;
+    align-items: center;
+    gap: 1.481vh;
+    font-size: 2.963vh;
+    font-weight: 500;
+  }
+
+  .link-icon {
+    width: 3.148vh;
+    height: 3.148vh;
+    fill: none;
+    stroke: #a9a6a0;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 1.2s ease-in-out,
+      visibility 0s linear 1.2s;
+  }
+
+  .scene[data-active] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 1.2s ease-in-out;
+  }
+
+  .scene-content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 8.889vh;
+  }
+
+  .eyebrow {
+    color: #5c5a55;
+    font-size: 2.593vh;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .press {
+    background: #ffffff;
+    color: #151515;
+  }
+
+  .press-column {
+    position: absolute;
+    top: 8.889vh;
+    left: 8.889vh;
+    display: flex;
+    flex-direction: column;
+    width: 66.667vh;
+    height: 82.222vh;
+  }
+
+  .press-title {
+    margin-top: 2.593vh;
+    font-size: 8.148vh;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+
+  .press-text {
+    margin-top: 3.333vh;
+    color: #3e3c38;
+    font-size: 3.148vh;
+    line-height: 1.4;
+  }
+
+  .press-issue {
+    display: flex;
+    align-items: flex-end;
+    gap: 3.333vh;
+    margin-top: auto;
+  }
+
+  .press-cover {
+    display: block;
+    width: 19.444vh;
+    height: 27.778vh;
+    object-fit: cover;
+    box-shadow: 0 2.778vh 4.63vh -2.222vh rgb(21 21 21 / 0.45);
+  }
+
+  .press-names {
+    display: flex;
+    flex-direction: column;
+    gap: 0.741vh;
+    padding-bottom: 0.741vh;
+  }
+
+  .press-name {
+    font-size: 2.778vh;
+    font-weight: 600;
+  }
+
+  .press-site {
+    color: #5c5a55;
+    font-size: 2.407vh;
+  }
+
+  .press-spread {
+    position: absolute;
+    top: 8.519vh;
+    right: 7.407vh;
+    display: block;
+    width: 88.889vh;
+    height: 82.963vh;
+    object-fit: contain;
+  }
+
+  .online {
+    background: #f3f2ee;
+    color: #151515;
+  }
+
+  .online-photo {
+    display: block;
+    flex: none;
+    width: 83.333vh;
+    height: 100vh;
+    object-fit: cover;
+    object-position: 60% center;
+  }
+
+  .online-title {
+    margin-top: 2.222vh;
+    font-size: 7.407vh;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.963vh;
+    margin-top: 5.926vh;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.556vh;
+    padding: 3.333vh;
+    border-radius: 0.556vh;
+    background: #ffffff;
+  }
+
+  .qr {
+    display: block;
+    width: 25.926vh;
+    height: 25.926vh;
+    margin-bottom: 2.222vh;
+  }
+
+  .card-title {
+    font-size: 2.778vh;
+    font-weight: 600;
+  }
+
+  .card-text {
+    color: #5c5a55;
+    font-size: 2.222vh;
+  }
+
+  .online-hours {
+    display: flex;
+    gap: 3.704vh;
+    margin-top: auto;
+    color: #5c5a55;
+    font-size: 2.593vh;
+    line-height: 1.35;
+  }
+
+  .online-showroom {
+    color: #151515;
+    font-weight: 600;
+  }
+
+  .hours-row {
+    display: flex;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hours-days {
+    width: 19.444vh;
+  }
+
+  .process {
+    background: #151515;
+  }
+
+  .process-photo {
+    display: block;
+    flex: none;
+    width: 66.667vh;
+    height: 100vh;
+    object-fit: cover;
+    object-position: 30% center;
+  }
+
+  .process-eyebrow {
+    color: #a9a6a0;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+  }
+
+  .process-title {
+    margin-top: 2.222vh;
+    font-size: 8.148vh;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3.704vh;
+    margin-top: 6.667vh;
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: 1.296vh;
+    padding-top: 2.222vh;
+    border-top: 0.371vh solid #4a4844;
+  }
+
+  .step:first-child {
+    border-top-color: #9aa4ff;
+  }
+
+  .step-number {
+    color: #9aa4ff;
+    font-family: "Inter Tight Variable", system-ui, sans-serif;
+    font-size: 2.963vh;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step-title {
+    font-size: 3.333vh;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  .step-text {
+    color: #a9a6a0;
+    font-size: 2.778vh;
+    text-wrap: balance;
+    line-height: 1.35;
+  }
+
+  .process-footer {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 4.444vh;
+    margin-top: auto;
+    padding-top: 3.704vh;
+    border-top: 0.093vh solid #34322f;
+  }
+
+  .process-contact {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.741vh;
+    text-align: right;
+  }
+
+  .process-site {
+    font-size: 3.333vh;
+    font-weight: 600;
+  }
+
+  .process-instagram {
+    color: #cfcbc4;
+    font-size: 2.593vh;
+  }
+
+  .process-address {
+    color: #a9a6a0;
+    font-size: 2.407vh;
+  }
+</style>
+
+<script>
+  import type { SignageManifest, SignageSlide } from "~/lib/signage";
+
+  interface VitrinaElements {
+    root: HTMLElement;
+    buffers: [HTMLImageElement, HTMLImageElement];
+    label: HTMLElement;
+    progress: HTMLElement;
+    scenes: HTMLElement[];
+  }
+
+  interface Slideshow {
+    slides: SignageSlide[];
+    scenes: HTMLElement[];
+    interstitialEvery: number;
+    sceneDurationMs: number;
+    elements: VitrinaElements;
+    nextIndex: number;
+    frontIndex: number;
+    photosSinceScene: number;
+    nextSceneIndex: number;
+    activeScene: HTMLElement | null;
+    isLoading: boolean;
+    timer: number;
+    deadline: number;
+    remainingMs: number;
+    progress: Animation | null;
+    zoom: Animation | null;
+  }
+
+  const VERSION_URL = "/vitrina/version.json";
+  // 5 minutes
+  const POLL_INTERVAL_MS = 300000;
+  // 24 hours
+  const SAFETY_RELOAD_MS = 86400000;
+  const DECODE_RETRY_MS = 2000;
+  const LABEL_FADE_MS = 600;
+  const CROSSFADE_MS = 1200;
+  const PHOTO_VIEW = "photo";
+  const FROZEN_PROGRESS = 0.38;
+  const PROGRESS_KEYFRAMES: Keyframe[] = [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }];
+  const ZOOM_KEYFRAMES: Keyframe[] = [{ transform: "scale(1)" }, { transform: "scale(1.04)" }];
+  const LABEL_KEYFRAMES: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
+
+  const startVitrina = () => {
+    const elements = findElementsOrNull();
+
+    if (null !== elements) {
+      const manifest = readManifestOrNull(elements.root);
+
+      if (null !== manifest) {
+        const show = createSlideshow(manifest, elements);
+        const view = new URLSearchParams(window.location.search).get("scene");
+        const scene = elements.scenes.find((element) => view === element.dataset.scene);
+
+        if (undefined !== scene) {
+          scene.setAttribute("data-active", "");
+        } else if (PHOTO_VIEW === view) {
+          freezeFirstSlide(show);
+        } else {
+          startVersionPoll(manifest.version, Date.now());
+          startSlideshow(show);
+        }
+      }
+    }
+  };
+
+  const findElementsOrNull = (): VitrinaElements | null => {
+    const root = document.getElementById("vitrina");
+    const slideA = document.querySelector<HTMLImageElement>("#slide-a");
+    const slideB = document.querySelector<HTMLImageElement>("#slide-b");
+    const label = document.getElementById("label");
+    const progress = document.getElementById("progress");
+    const scenes = Array.from(document.querySelectorAll<HTMLElement>("[data-scene]"));
+
+    if (null !== root && null !== slideA && null !== slideB && null !== label && null !== progress) {
+      return { root, buffers: [slideA, slideB], label, progress, scenes };
+    } else {
+      return null;
+    }
+  };
+
+  const readManifestOrNull = (root: HTMLElement): SignageManifest | null => {
+    const json = root.dataset.manifest;
+
+    if (undefined === json) {
+      return null;
+    }
+
+    const parsed: unknown = JSON.parse(json);
+
+    if (isSignageManifest(parsed)) {
+      return parsed;
+    } else {
+      return null;
+    }
+  };
+
+  const isSignageManifest = (value: unknown): value is SignageManifest =>
+    "object" === typeof value &&
+    null !== value &&
+    "version" in value &&
+    "string" === typeof value.version &&
+    "interstitialEvery" in value &&
+    "number" === typeof value.interstitialEvery &&
+    "sceneDurationMs" in value &&
+    "number" === typeof value.sceneDurationMs &&
+    "scenes" in value &&
+    Array.isArray(value.scenes) &&
+    "slides" in value &&
+    Array.isArray(value.slides);
+
+  const createSlideshow = (manifest: SignageManifest, elements: VitrinaElements): Slideshow => ({
+    slides: manifest.slides,
+    scenes: manifest.scenes
+      .map((name) => elements.scenes.find((element) => name === element.dataset.scene))
+      .filter((element) => undefined !== element),
+    interstitialEvery: manifest.interstitialEvery,
+    sceneDurationMs: manifest.sceneDurationMs,
+    elements,
+    nextIndex: 0,
+    frontIndex: 1,
+    photosSinceScene: 0,
+    nextSceneIndex: 0,
+    activeScene: null,
+    isLoading: false,
+    timer: 0,
+    deadline: 0,
+    remainingMs: 0,
+    progress: null,
+    zoom: null,
+  });
+
+  const freezeFirstSlide = async (show: Slideshow) => {
+    if (0 < show.slides.length) {
+      const slide = show.slides[0];
+      const buffer = show.elements.buffers[0];
+
+      buffer.src = slide.src;
+      buffer.alt = slide.alt;
+      await buffer.decode();
+      revealSlide(show, 0, slide);
+
+      pauseMotion(show);
+
+      if (null !== show.progress) {
+        show.progress.currentTime = slide.durationMs * FROZEN_PROGRESS;
+      }
+    }
+  };
+
+  const startSlideshow = (show: Slideshow) => {
+    if (0 < show.slides.length) {
+      document.addEventListener("visibilitychange", () => {
+        if ("hidden" === document.visibilityState) {
+          pauseSlideshow(show);
+        } else {
+          resumeSlideshow(show);
+        }
+      });
+      showNextSlide(show);
+    }
+  };
+
+  const showNext = (show: Slideshow) => {
+    if (0 < show.scenes.length && show.interstitialEvery <= show.photosSinceScene) {
+      showNextScene(show);
+    } else {
+      showNextSlide(show);
+    }
+  };
+
+  const showNextScene = async (show: Slideshow) => {
+    const scene = show.scenes[show.nextSceneIndex];
+
+    show.isLoading = true;
+    show.photosSinceScene = 0;
+    show.nextSceneIndex = (show.nextSceneIndex + 1) % show.scenes.length;
+
+    try {
+      await Promise.all(Array.from(scene.querySelectorAll("img")).map((image) => image.decode()));
+      scene.setAttribute("data-active", "");
+      show.activeScene = scene;
+      scheduleNext(show, show.sceneDurationMs);
+      preloadNextSlide(show);
+    } catch {
+      showNextSlide(show);
+    }
+  };
+
+  const preloadNextSlide = (show: Slideshow) => {
+    const buffer = show.elements.buffers[1 - show.frontIndex];
+
+    buffer.src = show.slides[show.nextIndex].src;
+    buffer.decode().catch(() => null);
+  };
+
+  const showNextSlide = async (show: Slideshow) => {
+    const slide = show.slides[show.nextIndex];
+    const backIndex = 1 - show.frontIndex;
+    const buffer = show.elements.buffers[backIndex];
+
+    show.isLoading = true;
+    show.nextIndex = (show.nextIndex + 1) % show.slides.length;
+    buffer.src = slide.src;
+    buffer.alt = slide.alt;
+
+    try {
+      await buffer.decode();
+      revealSlide(show, backIndex, slide);
+      scheduleNext(show, slide.durationMs);
+    } catch {
+      scheduleNext(show, DECODE_RETRY_MS);
+    }
+  };
+
+  const revealSlide = (show: Slideshow, backIndex: number, slide: SignageSlide) => {
+    show.elements.root.toggleAttribute("data-covered", null !== show.activeScene);
+    show.elements.buffers[show.frontIndex].removeAttribute("data-active");
+    show.elements.buffers[backIndex].setAttribute("data-active", "");
+    show.frontIndex = backIndex;
+    show.photosSinceScene = show.photosSinceScene + 1;
+    show.elements.label.textContent = labelFor(slide);
+    show.elements.label.animate(LABEL_KEYFRAMES, { duration: LABEL_FADE_MS, easing: "ease-out" });
+    restartProgress(show, slide.durationMs);
+    startZoom(show, slide.durationMs);
+
+    if ("hidden" === document.visibilityState) {
+      pauseMotion(show);
+    }
+
+    hideActiveScene(show);
+  };
+
+  const labelFor = (slide: SignageSlide): string => {
+    if (null === slide.caption) {
+      return slide.room;
+    } else {
+      return `${slide.room} · ${slide.caption}`;
+    }
+  };
+
+  const hideActiveScene = (show: Slideshow) => {
+    if (null !== show.activeScene) {
+      show.activeScene.removeAttribute("data-active");
+      show.activeScene = null;
+    }
+  };
+
+  const restartProgress = (show: Slideshow, durationMs: number) => {
+    if (null !== show.progress) {
+      show.progress.cancel();
+    }
+
+    show.progress = show.elements.progress.animate(PROGRESS_KEYFRAMES, {
+      duration: durationMs,
+      easing: "linear",
+      fill: "forwards",
+    });
+  };
+
+  // The zoom outlasts the photo by one crossfade, so the photo still moves while it fades out.
+  const startZoom = (show: Slideshow, durationMs: number) => {
+    show.zoom = show.elements.buffers[show.frontIndex].animate(ZOOM_KEYFRAMES, {
+      duration: durationMs + CROSSFADE_MS,
+      easing: "linear",
+      fill: "forwards",
+    });
+  };
+
+  const pauseMotion = (show: Slideshow) => {
+    if (null !== show.progress) {
+      show.progress.pause();
+    }
+
+    if (null !== show.zoom) {
+      show.zoom.pause();
+    }
+  };
+
+  const resumeMotion = (show: Slideshow) => {
+    if (null !== show.progress) {
+      show.progress.play();
+    }
+
+    if (null !== show.zoom) {
+      show.zoom.play();
+    }
+  };
+
+  const scheduleNext = (show: Slideshow, delayMs: number) => {
+    show.isLoading = false;
+    show.remainingMs = delayMs;
+
+    if ("visible" === document.visibilityState) {
+      startTimer(show);
+    }
+  };
+
+  const startTimer = (show: Slideshow) => {
+    window.clearTimeout(show.timer);
+    show.deadline = Date.now() + show.remainingMs;
+    show.timer = window.setTimeout(() => showNext(show), show.remainingMs);
+  };
+
+  const pauseSlideshow = (show: Slideshow) => {
+    window.clearTimeout(show.timer);
+    show.remainingMs = Math.max(0, show.deadline - Date.now());
+    pauseMotion(show);
+  };
+
+  const resumeSlideshow = (show: Slideshow) => {
+    resumeMotion(show);
+
+    if (false === show.isLoading) {
+      startTimer(show);
+    }
+  };
+
+  const startVersionPoll = (version: string, startedAt: number) => {
+    window.setInterval(() => reloadWhenDue(version, startedAt), POLL_INTERVAL_MS);
+  };
+
+  const reloadWhenDue = async (version: string, startedAt: number) => {
+    const liveVersion = await fetchVersionOrNull();
+
+    if (null !== liveVersion && (version !== liveVersion || SAFETY_RELOAD_MS < Date.now() - startedAt)) {
+      window.location.reload();
+    }
+  };
+
+  const fetchVersionOrNull = (): Promise<string | null> =>
+    fetch(`${VERSION_URL}?t=${Date.now().toString()}`, { cache: "no-store" })
+      .then((response) => response.json())
+      .then((body: unknown) => versionOrNull(body))
+      .catch(() => null);
+
+  const versionOrNull = (body: unknown): string | null => {
+    if ("object" === typeof body && null !== body && "version" in body && "string" === typeof body.version) {
+      return body.version;
+    } else {
+      return null;
+    }
+  };
+
+  startVitrina();
+</script>

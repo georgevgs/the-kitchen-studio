@@ -1,0 +1,29 @@
+{
+  "defaultDurationMs": 8000,
+  "interstitialEvery": 5,
+  "sceneDurationMs": 12000,
+  "scenes": ["press", "online", "process"],
+  "slides": [
+    { "file": "erga-66", "room": "Κουζίνα" },
+    { "file": "erga-57", "room": "Living" },
+    { "file": "erga-35", "room": "Κουζίνα" },
+    { "file": "erga-52", "room": "Μπάνιο" },
+    { "file": "erga-55", "room": "Κουζίνα" },
+    { "file": "erga-63", "room": "Ντουλάπα" },
+    { "file": "erga-53", "room": "Κουζίνα" },
+    { "file": "erga-43", "room": "Μπάνιο" },
+    { "file": "erga-56", "room": "Κουζίνα" },
+    { "file": "erga-31", "room": "Ντουλάπα" },
+    { "file": "erga-41", "room": "Κουζίνα" },
+    { "file": "erga-33", "room": "Μπάνιο" },
+    { "file": "erga-27", "room": "Κουζίνα" },
+    { "file": "erga-34", "room": "Μπάνιο" },
+    { "file": "erga-25", "room": "Κουζίνα" },
+    { "file": "erga-13", "room": "Κουζίνα" },
+    { "file": "erga-21", "room": "Μπάνιο" },
+    { "file": "erga-17", "room": "Κουζίνα" },
+    { "file": "erga-11", "room": "Κουζίνα" },
+    { "file": "erga-14", "room": "Γραφείο" },
+    { "file": "erga-1", "room": "Κουζίνα" }
+  ]
+}
